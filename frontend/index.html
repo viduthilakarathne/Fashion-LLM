@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StyleAI – AI Fashion Outfit Recommendation</title>
+  <meta name="description" content="Dare XAI's AI-powered fashion assistant. Get complete outfit recommendations tailored to your occasion, gender, and style preferences using advanced ML." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ── Animated Background ── -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <span class="logo-text">Style<span class="accent">AI</span></span>
+        <span class="logo-badge">Beta</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" id="nav-chat" onclick="showPanel('chat')">Chat</button>
+        <button class="nav-btn" id="nav-explore" onclick="showPanel('explore')">Explore</button>
+        <button class="nav-btn" id="nav-profile" onclick="showPanel('profile')">Profile</button>
+      </nav>
+      <div class="header-actions">
+        <div class="api-status" id="api-status">
+          <span class="status-dot"></span>
+          <span class="status-text">Connecting…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════
+       PANEL: CHAT
+  ══════════════════════════════════════════════════════ -->
+  <main class="main" id="panel-chat">
+    <div class="chat-layout">
+
+      <!-- ── Sidebar ── -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <h3 class="sidebar-title">Your Profile</h3>
+          <div class="profile-form">
+            <label class="form-label">Gender</label>
+            <div class="toggle-group" id="gender-toggle">
+              <button class="toggle-btn active" data-value="men" onclick="setGender('men')">Men</button>
+              <button class="toggle-btn" data-value="women" onclick="setGender('women')">Women</button>
+            </div>
+
+            <label class="form-label">Age</label>
+            <div class="age-input-wrap">
+              <input type="number" id="age-input" class="form-input" value="25" min="16" max="70" />
+              <span class="age-unit">yrs</span>
+            </div>
+
+            <label class="form-label">Occasion</label>
+            <select id="occasion-select" class="form-select">
+              <option value="">Auto-detect</option>
+              <option value="casual">Casual</option>
+              <option value="office">Office / Formal</option>
+              <option value="party">Party / Night Out</option>
+              <option value="wedding">Wedding</option>
+              <option value="festive">Festive</option>
+              <option value="vacation">Vacation</option>
+              <option value="sports">Sports / Gym</option>
+              <option value="winter">Winter</option>
+            </select>
+
+            <label class="form-label">Style</label>
+            <select id="style-select" class="form-select">
+              <option value="">Any</option>
+              <option value="western">Western</option>
+              <option value="ethnic">Ethnic / Traditional</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h3 class="sidebar-title">Quick Prompts</h3>
+          <div class="quick-prompts">
+            <button class="quick-btn" onclick="sendQuickPrompt('I need an outfit for a business meeting')">
+              💼 Business Meeting
+            </button>
+            <button class="quick-btn" onclick="sendQuickPrompt('Suggest a smart casual outfit for a dinner date')">
+              🌃 Dinner Date
+            </button>
+            <button class="quick-btn" onclick="sendQuickPrompt('I am attending a wedding next weekend')">
+              💍 Wedding Guest
+            </button>
+            <button class="quick-btn" onclick="sendQuickPrompt('I need something stylish for a beach vacation')">
+              🏖️ Beach Vacation
+            </button>
+            <button class="quick-btn" onclick="sendQuickPrompt('I am a 22-year-old looking for a casual summer outfit')">
+              ☀️ Summer Casual
+            </button>
+            <button class="quick-btn" onclick="sendQuickPrompt('Give me a festive Diwali ethnic outfit')">
+              🪔 Festive Ethnic
+            </button>
+          </div>
+        </div>
+
+        <!-- Dataset Stats Widget -->
+        <div class="sidebar-section" id="stats-widget">
+          <h3 class="sidebar-title">Dataset</h3>
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card"><div class="stat-num" id="stat-products">–</div><div class="stat-lbl">Products</div></div>
+            <div class="stat-card"><div class="stat-num" id="stat-outfits">–</div><div class="stat-lbl">Outfits</div></div>
+            <div class="stat-card"><div class="stat-num" id="stat-brands">–</div><div class="stat-lbl">Brands</div></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── Chat Area ── -->
+      <section class="chat-section">
+        <!-- Chat messages -->
+        <div class="chat-messages" id="chat-messages">
+          <!-- Welcome Message -->
+          <div class="msg msg-ai" id="welcome-msg">
+            <div class="msg-avatar">✦</div>
+            <div class="msg-content">
+              <div class="msg-bubble">
+                <p>Hello! 👋 I'm <strong>StyleAI</strong>, your AI-powered fashion assistant.</p>
+                <p>Tell me about your upcoming occasion, your style vibe, or what you're looking for — and I'll create a complete, curated outfit just for you.</p>
+                <p class="msg-hint">Try: <em>"I need a formal outfit for an interview"</em></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="typing-indicator hidden" id="typing-indicator">
+          <div class="msg-avatar">✦</div>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Input area -->
+        <div class="chat-input-area">
+          <div class="chat-input-wrap">
+            <textarea
+              id="chat-input"
+              class="chat-input"
+              placeholder="Describe your occasion or ask for outfit ideas…"
+              rows="1"
+              onkeydown="handleKey(event)"
+              oninput="autoResize(this)"
+            ></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+          <p class="input-hint">Powered by Sentence Transformers + FAISS · Optional Gemini LLM</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════
+       PANEL: EXPLORE
+  ══════════════════════════════════════════════════════ -->
+  <main class="main hidden" id="panel-explore">
+    <div class="explore-layout">
+      <div class="explore-header">
+        <h2 class="explore-title">Explore Curated Outfits</h2>
+        <div class="explore-filters">
+          <select id="explore-gender" class="form-select sm" onchange="loadOutfits()">
+            <option value="">All Genders</option>
+            <option value="men">Men</option>
+            <option value="women">Women</option>
+          </select>
+          <select id="explore-occasion" class="form-select sm" onchange="loadOutfits()">
+            <option value="">All Occasions</option>
+            <option value="casual">Casual</option>
+            <option value="office">Office</option>
+            <option value="party">Party</option>
+            <option value="wedding">Wedding</option>
+            <option value="festive">Festive</option>
+            <option value="vacation">Vacation</option>
+            <option value="sports">Sports</option>
+            <option value="winter">Winter</option>
+          </select>
+        </div>
+      </div>
+      <div class="outfits-grid" id="outfits-grid">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Loading outfits…</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════
+       PANEL: PROFILE
+  ══════════════════════════════════════════════════════ -->
+  <main class="main hidden" id="panel-profile">
+    <div class="profile-layout">
+      <div class="profile-hero">
+        <div class="profile-avatar">
+          <span>👤</span>
+        </div>
+        <h2>Your Style Profile</h2>
+        <p>Personalize your experience for better recommendations</p>
+      </div>
+      <div class="profile-cards">
+        <div class="profile-card">
+          <h3>📊 Dataset Analysis</h3>
+          <div id="dataset-analysis">
+            <div class="loading-spinner"><div class="spinner"></div><p>Loading…</p></div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <h3>🏗️ Architecture</h3>
+          <div class="arch-diagram">
+            <div class="arch-node user">User Query</div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node llm">Gemini LLM<br/><small>Intent Parsing</small></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-row">
+              <div class="arch-node embed">Sentence Transformers<br/><small>Text Embeddings</small></div>
+              <div class="arch-node rules">Compatibility Rules<br/><small>Occasion Engine</small></div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node faiss">FAISS Vector Search<br/><small>Nearest Neighbours</small></div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-node result">Complete Outfit<br/><small>Top + Bottom + Footwear + Accessories</small></div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <h3>🔬 ML Approach</h3>
+          <ul class="approach-list">
+            <li><span class="badge blue">Embeddings</span> all-MiniLM-L6-v2 for semantic text features</li>
+            <li><span class="badge purple">Retrieval</span> FAISS IndexFlatIP cosine similarity search</li>
+            <li><span class="badge green">Rules</span> Occasion-aware compatibility engine</li>
+            <li><span class="badge orange">LLM</span> Gemini 1.5 Flash for intent & rationale</li>
+            <li><span class="badge pink">Curated</span> 25 expert-styled outfits as ground truth</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ Outfit Detail Modal ══ -->
+  <div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
