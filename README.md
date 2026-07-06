@@ -1,5 +1,5 @@
 # StyleAI – AI Fashion Outfit Recommendation System
-## Dare XAI ML & AI Engineer Intern Assignment
+
 
 <div align="center">
 
